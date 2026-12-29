@@ -20,3 +20,29 @@ def test_anthropic_client_has_timeout():
     src = pathlib.Path("engine.py").read_text()
     assert "anthropic.Anthropic(api_key=cfg.api_key or None, timeout=180)" in src
 
+
+def test_add_file_rolls_back_on_loader_failure(tmp_path, monkeypatch):
+    """F-03: a failing loader must not leave disk/manifest inconsistent."""
+    import engine
+
+    kb = engine.KnowledgeBase(str(tmp_path / "kb"))
+    # Seed one good chunk so we can verify rollback preserves it.
+    kb.chunks = [engine.Chunk(0, "old.txt", "page 1", "old content")]
+    kb._save()
+
+    def bad_loader(data):
+        raise ValueError("corrupt file")
+
+    monkeypatch.setitem(engine.LOADERS, ".bad", bad_loader)
+
+    try:
+        kb.add_file("x.bad", b"garbage")
+    except ValueError:
+        pass
+
+    # Manifest must still contain only the old chunk.
+    sources = kb.sources()
+    assert sources == {"old.txt": 1}, sources
+    # The failed file must not linger on disk.
+    assert not (kb.files_dir / "x.bad").exists()
+

@@ -213,13 +213,25 @@ class KnowledgeBase:
             raise ValueError(f"Unsupported file type: {ext}")
         self.remove_source(name, save=False)
         (self.files_dir / name).write_bytes(data)
-        n = 0
-        next_id = max((c.id for c in self.chunks), default=-1) + 1
-        for loc, text in LOADERS[ext](data):
-            for piece in chunk_text(text):
-                self.chunks.append(Chunk(next_id, name, loc, piece))
-                next_id += 1
-                n += 1
+        previous_chunks = list(self.chunks)
+        try:
+            n = 0
+            next_id = max((c.id for c in self.chunks), default=-1) + 1
+            for loc, text in LOADERS[ext](data):
+                for piece in chunk_text(text):
+                    self.chunks.append(Chunk(next_id, name, loc, piece))
+                    next_id += 1
+                    n += 1
+        except Exception:
+            # Loader failed: roll back to the previous chunks and remove the
+            # partially-written file so disk and manifest stay consistent.
+            self.chunks = previous_chunks
+            f = self.files_dir / name
+            if f.exists():
+                f.unlink()
+            self._index_dirty = True
+            self._save()
+            raise
         self._index_dirty = True
         self._save()
         return n
