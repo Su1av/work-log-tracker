@@ -300,7 +300,7 @@ def call_llm(cfg: LLMConfig, system: str, user: str) -> str:
     if cfg.provider == "anthropic":
         import anthropic
 
-        client = anthropic.Anthropic(api_key=cfg.api_key or None)
+        client = anthropic.Anthropic(api_key=cfg.api_key or None, timeout=180)
         msg = client.messages.create(
             model=cfg.model,
             max_tokens=cfg.max_tokens,

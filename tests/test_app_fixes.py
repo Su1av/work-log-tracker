@@ -14,3 +14,9 @@ def test_generation_button_disabled_without_api_key():
     src = pathlib.Path("app.py").read_text()
     assert 'disabled=not can_generate' in src
 
+
+def test_anthropic_client_has_timeout():
+    """F-02: Anthropic LLM client must be constructed with a timeout."""
+    src = pathlib.Path("engine.py").read_text()
+    assert "anthropic.Anthropic(api_key=cfg.api_key or None, timeout=180)" in src
+
