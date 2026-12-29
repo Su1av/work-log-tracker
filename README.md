@@ -1,7 +1,8 @@
-# RFP Copilot - local RAG demo for proposal teams
+# Work Log Tracker - RFP Copilot
 
-Upload company documents (PDF / Word / Excel / CSV / TXT / MD) -> upload an RFP/RFI questionnaire (Excel) ->
-get grounded answers with confidence + source citations -> edit -> download as Excel, Word or PDF.
+Local RAG demo for proposal teams. Upload company documents (PDF / Word / Excel / CSV / TXT / MD),
+upload an RFP/RFI questionnaire (Excel), get grounded answers with confidence + source citations,
+edit them, and download as Excel, Word, or PDF.
 
 ## Run (2 minutes)
 ```bash
