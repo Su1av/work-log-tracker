@@ -140,11 +140,12 @@ with tab_q:
         with st.expander("Preview questions"):
             st.dataframe(pd.DataFrame(questions), width="stretch", hide_index=True)
 
+        can_generate = bool(kb.chunks) and not (cfg.provider == "anthropic" and not cfg.api_key)
         if questions and st.button(f"🚀 Generate answers for {len(questions)} questions", type="primary",
-                                   disabled=not kb.chunks):
+                                   disabled=not can_generate):
             if cfg.provider == "anthropic" and not cfg.api_key:
                 st.error("Enter your Anthropic API key in the sidebar (or switch to Offline demo).")
-                st.stop()
+                return
             bar = st.progress(0.0, text="Starting...")
             out = {}
             with ThreadPoolExecutor(max_workers=workers) as ex:
