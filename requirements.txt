@@ -1,0 +1,8 @@
+streamlit>=1.50
+pypdf
+python-docx
+openpyxl
+pandas
+reportlab
+anthropic
+requests
